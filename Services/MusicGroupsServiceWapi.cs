@@ -1,4 +1,3 @@
-﻿using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Models;
 using Models.DTO;
@@ -47,45 +46,49 @@ public class MusicGroupsServiceWapi : IMusicGroupsService
     {
         string uri = $"musicgroups/readitem?id={id}&flat={flat}";
 
-        using HttpResponseMessage response = await _httpClient.GetAsync(uri);
+        HttpResponseMessage response = await _httpClient.GetAsync(uri);
         await response.EnsureSuccessStatusMessage();
 
-        string json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(
-            json, _jsonSettings)!;
+        string s = await response.Content.ReadAsStringAsync();
+        var resp = JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(s, _jsonSettings);
+        return resp;
     }
     public async Task<ResponseItemDto<IMusicGroup>> DeleteMusicGroupAsync(Guid id)
     {
         string uri = $"musicgroups/deleteitem/{id}";
 
-        using HttpResponseMessage response = await _httpClient.DeleteAsync(uri);
+        HttpResponseMessage response = await _httpClient.DeleteAsync(uri);
         await response.EnsureSuccessStatusMessage();
 
-        string json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(
-            json, _jsonSettings)!;
+        string s = await response.Content.ReadAsStringAsync();
+        var resp = JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(s, _jsonSettings);
+        return resp;
     }
     public async Task<ResponseItemDto<IMusicGroup>> UpdateMusicGroupAsync(MusicGroupCUdto item)
     {
         string uri = $"musicgroups/updateitem/{item.MusicGroupId}";
 
-        using HttpResponseMessage response = await _httpClient.PutAsJsonAsync(uri, item);
+        string body = JsonConvert.SerializeObject(item);
+        var requestContent = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        HttpResponseMessage response = await _httpClient.PutAsync(uri, requestContent);
         await response.EnsureSuccessStatusMessage();
 
-        string json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(
-            json, _jsonSettings)!;
+        string s = await response.Content.ReadAsStringAsync();
+        var resp = JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(s, _jsonSettings);
+        return resp;
     }
     public async Task<ResponseItemDto<IMusicGroup>> CreateMusicGroupAsync(MusicGroupCUdto item)
     {
         string uri = $"musicgroups/createitem";
 
-        using HttpResponseMessage response = await _httpClient.PostAsJsonAsync(uri, item);
+        string body = JsonConvert.SerializeObject(item);
+        var requestContent = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        HttpResponseMessage response = await _httpClient.PostAsync(uri, requestContent);
         await response.EnsureSuccessStatusMessage();
 
-        string json = await response.Content.ReadAsStringAsync();
-        return JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(
-            json, _jsonSettings)!;
+        string s = await response.Content.ReadAsStringAsync();
+        var resp = JsonConvert.DeserializeObject<ResponseItemDto<IMusicGroup>>(s, _jsonSettings);
+        return resp;
     }
 }
 
